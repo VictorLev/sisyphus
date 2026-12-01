@@ -59,6 +59,7 @@ const SHELL = [
   '/js/ui/remote-link.js',
   '/js/ui/stats-window.js',
   '/js/ui/countdown.js',
+  '/js/ui/doom-fire.js',
   '/js/ui/routes.js',
   '/js/ui/ride-picker.js',
   '/js/ui/trainer-gate.js',

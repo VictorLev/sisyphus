@@ -7,6 +7,8 @@ import { TRAINER_MODES } from './ui/trainer-settings.js';
 import { initRemoteLink } from './ui/remote-link.js';
 import { initStatsWindow } from './ui/stats-window.js';
 import { createCountdown } from './ui/countdown.js';
+import { createDoomFire } from './ui/doom-fire.js';
+import { zoneForWatts } from './zones.js';
 import { initRoutes, routeName } from './ui/routes.js';
 import { initRidePicker } from './ui/ride-picker.js';
 import { initTrainerGate } from './ui/trainer-gate.js';
@@ -75,6 +77,8 @@ const distanceTracker = new DistanceTracker();
 const virtualSpeed = new VirtualSpeed();
 const recorder = new SessionRecorder();
 const rideHero = createRideHero(document.getElementById('ride-hero-canvas'));
+// Z5 and Z6: Doom's fire along the bottom of the ride screen.
+const fire = createDoomFire(document.getElementById('fire-canvas'));
 const scenery = initScenery({
   frameEl: document.getElementById('scenery-frame'),
   pickerEl: document.getElementById('scenery-picker'),
@@ -708,12 +712,20 @@ trainerConnection.addEventListener('reading', (event) => {
   });
   // Only fires when the zone actually changes: Sisyphus leans in harder and
   // works faster the deeper the rider is into their zones.
-  if (zone) {
-    rideHero.setZone(zone.id, zone.color);
-    // Z5 and Z6 set the ride screen alight (the .intensity-overlay).
-    liveViewEl.dataset.intensity = zone.id >= 6 ? 'z6' : zone.id === 5 ? 'z5' : '';
-  }
+  if (zone) rideHero.setZone(zone.id, zone.color);
+  setFire(rollingAverage.average());
 });
+
+// Z5 and Z6 set the ride screen alight (the .intensity-overlay and Doom's
+// fire). From the power on every reading, not just zone changes, so it
+// also goes out when the rider stops pedalling.
+function setFire(watts) {
+  const id = watts != null && riderFtp ? zoneForWatts(watts, riderFtp).id : 0;
+  const level = id >= 6 ? 'z6' : id === 5 ? 'z5' : '';
+  if (liveViewEl.dataset.intensity === level) return;
+  liveViewEl.dataset.intensity = level;
+  fire.set(level);
+}
 
 function startRide(workout, { route = null, erg = ergWorkouts, intensity = 1 } = {}) {
   // Library targets are % of FTP; from here on everything is in watts,
@@ -726,6 +738,7 @@ function startRide(workout, { route = null, erg = ergWorkouts, intensity = 1 } =
   lastRouteGrade = null;
   routeFinished = false;
   rollingAverage.reset();
+  setFire(null); // no fire carried over from the last ride
   distanceTracker.reset();
   virtualSpeed.reset();
   recorder.reset();
@@ -844,6 +857,7 @@ function pauseRide({ confirmEnd = false } = {}) {
   if (pausedAtMs != null || liveViewEl.hidden) return;
   const now = performance.now();
   pausedAtMs = now;
+  setFire(null); // nothing burns while paused
   stopLoop();
   runner?.stop();
   recorder.pause(now);
