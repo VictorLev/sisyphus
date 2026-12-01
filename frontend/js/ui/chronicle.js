@@ -335,8 +335,9 @@ export function initChronicle() {
         // whose summary screen was never seen.
         if (workout.test) showFtpResult(ftpResultEl, session.id);
         // % FTP targets are drawn at the FTP the ride was ridden at; rides
-        // from before that was recorded fall back to today's.
-        const structure = resolveTargets(workout.structure, session.ftp ?? riderFtp);
+        // from before that was recorded fall back to today's. Scaled by the
+        // intensity it was ridden at.
+        const structure = resolveTargets(workout.structure, session.ftp ?? riderFtp, session.intensity ?? 1);
         let cursor = 0;
         targetSeries = structure.map((seg) => {
           const entry = { startSec: cursor, endSec: cursor + seg.duration_sec, watts: seg.target_watts };

@@ -3,7 +3,16 @@
     "version": "next",
     "date": null,
     "commit": null,
-    "notes": []
+    "notes": [
+      "Workouts: an intensity from 70 % to 200 %, next to ERG when picking a workout, scales every target for that ride (ERG holds the scaled watts); the ride screen shows it beside the name, and the ride's history graph draws the targets at that intensity",
+      "Dual screen (Settings → Ride): each ride opens the stats screen in its own window, on your other monitor when the browser allows it, with your numbers in full: power coloured by zone, cadence, speed, heart rate, the current and next step, the workout graph and the ride's totals. The ride screen keeps the view, the graph and the controls. The same stats screen also opens on a TV or a tablet at /stats",
+      "Countdown: the last 3 seconds of each workout step count down big on screen (3, 2, 1, fading), with a beep on each and a long tone as the next step starts, like a race start; the beeps can be turned off in Settings → Ride",
+      "Workouts: 12 new ones of 30 minutes or less in the library: Tabata Twice, VO2 Short 4x2, Threshold 2x8, Tempo with Bursts, 40/20s, Pyramid 1-2-3-2-1, Cadence Drills, Sweet Spot 3x6, Hill Repeats 6x1 (with a 6 % grade), Micro-Bursts 15/15, Over-Unders Mini 2x6 and Express Recovery 15",
+      "Workouts: 9 new ones of an hour or more: Endurance 75 with Tempo, Sweet Spot 3x15, Threshold 3x12, VO2max 6x4, Over-Unders 4x10, Tempo 2x30, Endurance 120, Group Ride Sim 70 and Three Climbs 60 (5, 6 and 7 % climbs with descents)",
+      "Workouts: 15 hard ones, 5 per length (30 min or less, 30-60, over 60), from Tabata Max and Sprint Storm to Threshold 4x12 and Mountain Day 90",
+      "Workouts: every workout is Easy, Medium or Hard, shown on its card; the workout pickers filter by level. Your own workouts get a level from their targets",
+      "Ride screen: the Z5 and Z6 fire is now the PSX Doom fire, in big retro pixels: low orange flames in Z5, tall white-hot ones in Z6, burning out when you ease off or stop"
+    ]
   },
   {
     "version": "v2.4.1",

@@ -45,7 +45,10 @@ CREATE TABLE IF NOT EXISTS workouts (
   library_key TEXT,
   -- JSON, library only: set on FTP tests, e.g. {"kind":"ftp","window_sec":1200,
   -- "factor":0.95}. A ride on such a workout yields an FTP estimate.
-  test TEXT
+  test TEXT,
+  -- Library only: 'easy', 'medium' or 'hard'. A rider's own workout has
+  -- none; the browser works it out from the targets.
+  level TEXT
 );
 
 CREATE TABLE IF NOT EXISTS workout_stars (
@@ -76,6 +79,9 @@ CREATE TABLE IF NOT EXISTS sessions (
   -- % of FTP, so this is what turns them back into the watts that were
   -- actually chased; NULL for rides from before it was recorded.
   ftp REAL,
+  -- How hard the workout was ridden: its targets times this (0.7 to 2,
+  -- chosen when picking it). NULL for 100 % and for rides from before.
+  intensity REAL,
   -- The rider's UTC offset in minutes (east positive) when the ride started,
   -- so badges about the day or the hour use their local time. NULL for
   -- rides from before it was recorded, which are read as UTC.

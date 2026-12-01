@@ -38,17 +38,20 @@ export function initTrainerSettings() {
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
-  // The phone remote's address, in full, ready to type or copy.
-  const address = `${location.origin}/remote`;
-  const link = document.getElementById('remote-address');
-  link.href = address;
-  link.textContent = address.replace(/^https?:\/\//, '');
-  document.getElementById('remote-copy-btn').addEventListener('click', async (event) => {
-    try {
-      await navigator.clipboard.writeText(address);
-      event.target.textContent = t('remote.copied');
-    } catch { /* select it by hand */ }
-  });
+  // The phone remote's and the stats screen's addresses, in full, ready to
+  // type or copy.
+  for (const page of ['remote', 'stats']) {
+    const address = `${location.origin}/${page}`;
+    const link = document.getElementById(`${page}-address`);
+    link.href = address;
+    link.textContent = address.replace(/^https?:\/\//, '');
+    document.getElementById(`${page}-copy-btn`).addEventListener('click', async (event) => {
+      try {
+        await navigator.clipboard.writeText(address);
+        event.target.textContent = t('remote.copied');
+      } catch { /* select it by hand */ }
+    });
+  }
 
   return { render };
 }

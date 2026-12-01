@@ -2,6 +2,7 @@ import { getProfile, saveProfile, getSettings, saveSettings } from '../api/clien
 import { t } from '../i18n.js';
 import { initTrainerSettings } from './trainer-settings.js';
 import { initScenerySettings } from './scenery-settings.js';
+import { askForScreens } from './stats-window.js';
 
 // Generic form binding for the profile and settings pages. Both are the same
 // shape — load a JSON document, edit named fields, save it back — so they
@@ -78,6 +79,10 @@ export function initProfile() {
 export function initSettings({ onSaved, getSharedScenery = () => '' }) {
   const trainer = initTrainerSettings();
   const scenery = initScenerySettings({ getShared: getSharedScenery });
+  // Turning Dual screen on asks to know the other monitors, from that click.
+  document.getElementById('setting-dual-screen').addEventListener('change', (event) => {
+    if (event.target.checked) askForScreens();
+  });
   const form = bindForm({
     fields: [
       'setting-gear-count',
@@ -97,6 +102,8 @@ export function initSettings({ onSaved, getSharedScenery = () => '' }) {
       'setting-language',
       'setting-theme',
       'setting-strava-export',
+      'setting-dual-screen',
+      'setting-countdown-sound',
     ],
     load: getSettings,
     save: saveSettings,

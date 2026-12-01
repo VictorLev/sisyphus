@@ -5,6 +5,10 @@ import { applyTheme } from './theme.js';
 import { setStravaExport, askToPostRide } from './ui/strava-export.js';
 import { TRAINER_MODES } from './ui/trainer-settings.js';
 import { initRemoteLink } from './ui/remote-link.js';
+import { initStatsWindow } from './ui/stats-window.js';
+import { createCountdown } from './ui/countdown.js';
+import { createDoomFire } from './ui/doom-fire.js';
+import { zoneForWatts } from './zones.js';
 import { initRoutes, routeName } from './ui/routes.js';
 import { initRidePicker } from './ui/ride-picker.js';
 import { initTrainerGate } from './ui/trainer-gate.js';
@@ -73,6 +77,8 @@ const distanceTracker = new DistanceTracker();
 const virtualSpeed = new VirtualSpeed();
 const recorder = new SessionRecorder();
 const rideHero = createRideHero(document.getElementById('ride-hero-canvas'));
+// Z5 and Z6: Doom's fire along the bottom of the ride screen.
+const fire = createDoomFire(document.getElementById('fire-canvas'));
 const scenery = initScenery({
   frameEl: document.getElementById('scenery-frame'),
   pickerEl: document.getElementById('scenery-picker'),
@@ -109,6 +115,10 @@ let riderFtp = null; // shows targets as %FTP when set
 let resistancePerGrade = 0.4; // resistance units added per +1% of grade
 let rearResistance = 5; // rear gears: resistance on the flat
 let ergWorkouts = false; // workouts in ERG unless chosen otherwise when picking
+let rideIntensity = 1; // the workout's targets times this, chosen when picking
+let dualScreen = false; // Settings → Ride: the stats screen opens as a ride starts
+let statsScreens = 0; // stats screens connected (this computer's window or another device)
+let countdownSound = true; // Settings → Ride: beeps with the 3-2-1 into each step
 
 initViews();
 showView('home');
@@ -203,7 +213,7 @@ const startRouteRide = whenTrainerReady(async (summary) => {
 // A route's details and best times, from the ⓘ on its card.
 const routeInfo = initRouteInfo();
 const picker = initRidePicker({
-  onPick: (kind, item, { erg }) => (kind === 'routes' ? startRouteRide(item) : startWorkoutRide(item, { erg })),
+  onPick: (kind, item, { erg, intensity }) => (kind === 'routes' ? startRouteRide(item) : startWorkoutRide(item, { erg, intensity })),
   onRouteInfo: (route) => routeInfo.open(route),
   ergDefault: () => ergWorkouts,
 });
@@ -310,6 +320,8 @@ function applySettings(settings) {
   sampleIntervalMs = Math.max(1, settings.sample_interval_sec) * 1000;
   if (Number.isFinite(settings.rear_resistance)) rearResistance = settings.rear_resistance;
   ergWorkouts = settings.erg_workouts === true;
+  dualScreen = settings.dual_screen === true;
+  countdownSound = settings.countdown_sound !== false;
   if (TRAINER_MODES.includes(settings.trainer_mode)) {
     preferredMode = settings.trainer_mode;
     rideMode = preferredMode;
@@ -468,6 +480,18 @@ document.addEventListener('keydown', (event) => {
   handleShift(direction);
 });
 
+// Dual screen: the stats screen's window, opened as a ride starts.
+// 3, 2, 1 into each workout step, with beeps (ui/countdown.js).
+const countdown = createCountdown({
+  overlayEl: document.getElementById('countdown'),
+  soundOn: () => countdownSound,
+});
+
+const statsWindow = initStatsWindow({
+  buttonEl: document.getElementById('stats-window-btn'),
+  onBlocked: () => flashRideNote(t('note.statsBlocked'), 10000),
+});
+
 // The phone remote (/remote): shifts, pause and resume from the rider's
 // phone land here like the on-screen buttons, and the phone is kept up to
 // date with the ride.
@@ -481,10 +505,11 @@ const remote = currentUser ? initRemoteLink({
     else liveScreen.resumeFromOutside();
     remote.update(); // the phone's button flips at once
   },
-  getState: () => {
+  getState: ({ stats = false } = {}) => {
     const riding = !liveViewEl.hidden;
     if (!riding) return { riding: false };
     return {
+      ...(stats ? { stats: statsScreenState() } : {}),
       riding,
       paused: pausedAtMs != null,
       mode: rideMode,
@@ -497,7 +522,54 @@ const remote = currentUser ? initRemoteLink({
     };
   },
   onPhones: (count) => { document.getElementById('remote-indicator').hidden = count === 0; },
+  // A stats screen is open: this one keeps the view, the numbers go there.
+  onScreens: (count) => {
+    statsScreens = count;
+    liveViewEl.classList.toggle('has-stats-screen', count > 0);
+    if (count > 0) statsWindow.showButton(false);
+  },
 }) : { update() {} };
+
+// What the stats screen (/stats) shows beyond the phone's numbers, rounded
+// so the once-a-second check only sends when something visibly changed.
+function statsScreenState() {
+  const now = pausedAtMs ?? performance.now();
+  const round = (v, digits = 0) => (v == null ? null : Math.round(v * 10 ** digits) / 10 ** digits);
+  const state = {
+    title: activeWorkout ? workoutName(activeWorkout) : activeRoute ? routeName(activeRoute.route) : null,
+    intensity: rideIntensity,
+    ftp: riderFtp,
+    elapsed: rideStartedMs != null ? Math.floor((now - rideStartedMs) / 1000) : 0,
+    distance: Math.round(distanceTracker.currentTotalM),
+    avgPower: round(recorder.averagePower()),
+    avgSpeed: round(recorder.averageSpeed(), 1),
+    heartRate: latestReading?.heartRateBpm ?? null,
+  };
+  const workout = runner?.state;
+  if (workout) {
+    state.workout = {
+      // Each step as [seconds, target watts], for the graph.
+      steps: workout.segments.map((s) => [s.duration_sec, s.target_watts ?? null]),
+      index: workout.segmentIndex,
+      label: workout.currentSegment?.label ?? null,
+      target: workout.currentSegment?.target_watts ?? null,
+      left: Math.ceil(workout.remainingInSegmentSec),
+      next: workout.nextSegment ? { label: workout.nextSegment.label, target: workout.nextSegment.target_watts ?? null } : null,
+      done: Math.floor(workout.totalElapsedSec),
+      complete: workout.isComplete,
+    };
+  }
+  if (activeRoute) {
+    const d = Math.min(distanceTracker.currentTotalM, activeRoute.track.distanceM);
+    state.route = {
+      grade: round(activeRoute.track.gradeAt(d), 1),
+      altitude: Math.round(activeRoute.track.altitudeAt(d)),
+      toGo: Math.round(activeRoute.track.distanceM - d),
+      total: Math.round(activeRoute.track.distanceM),
+    };
+  }
+  return state;
+}
 
 // Applies whichever control the current mode owns. In ERG that's the active
 // segment's target watts; in gears it's the current gear's resistance.
@@ -640,22 +712,33 @@ trainerConnection.addEventListener('reading', (event) => {
   });
   // Only fires when the zone actually changes: Sisyphus leans in harder and
   // works faster the deeper the rider is into their zones.
-  if (zone) {
-    rideHero.setZone(zone.id, zone.color);
-    // Z5 and Z6 set the ride screen alight (the .intensity-overlay).
-    liveViewEl.dataset.intensity = zone.id >= 6 ? 'z6' : zone.id === 5 ? 'z5' : '';
-  }
+  if (zone) rideHero.setZone(zone.id, zone.color);
+  setFire(rollingAverage.average());
 });
 
-function startRide(workout, { route = null, erg = ergWorkouts } = {}) {
+// Z5 and Z6 set the ride screen alight (the .intensity-overlay and Doom's
+// fire). From the power on every reading, not just zone changes, so it
+// also goes out when the rider stops pedalling.
+function setFire(watts) {
+  const id = watts != null && riderFtp ? zoneForWatts(watts, riderFtp).id : 0;
+  const level = id >= 6 ? 'z6' : id === 5 ? 'z5' : '';
+  if (liveViewEl.dataset.intensity === level) return;
+  liveViewEl.dataset.intensity = level;
+  fire.set(level);
+}
+
+function startRide(workout, { route = null, erg = ergWorkouts, intensity = 1 } = {}) {
   // Library targets are % of FTP; from here on everything is in watts,
-  // fixed at the FTP the rider has as the ride starts.
-  if (workout) workout = { ...workout, structure: resolveTargets(workout.structure, riderFtp) };
+  // fixed at the FTP the rider has as the ride starts, times the intensity
+  // chosen for today. FTP tests always run at 100 %.
+  rideIntensity = workout && !workout.test ? intensity : 1;
+  if (workout) workout = { ...workout, structure: resolveTargets(workout.structure, riderFtp, rideIntensity) };
   activeWorkout = workout;
   activeRoute = route ? { route, track: new RouteTrack(route) } : null;
   lastRouteGrade = null;
   routeFinished = false;
   rollingAverage.reset();
+  setFire(null); // no fire carried over from the last ride
   distanceTracker.reset();
   virtualSpeed.reset();
   recorder.reset();
@@ -666,6 +749,8 @@ function startRide(workout, { route = null, erg = ergWorkouts } = {}) {
   pausedAtMs = null;
 
   runner = workout ? new WorkoutRunner(workout.structure) : null;
+  countdown.reset();
+  if (runner) countdown.unlock(); // the start was a click: sound is allowed now
   if (runner) {
     runner.start(performance.now());
     // In ERG each segment's target has to be pushed to the trainer as it
@@ -688,7 +773,11 @@ function startRide(workout, { route = null, erg = ergWorkouts } = {}) {
   rideMode = erg && workout && !isTest ? 'erg' : preferredMode;
   updateModeUi();
 
-  liveScreen.buildTimeline(workout ? workout.structure : null, workout ? workoutName(workout) : route ? routeName(route) : null);
+  // A workout at another intensity than 100 % says so beside its name.
+  const title = workout
+    ? workoutName(workout) + (rideIntensity !== 1 ? ` · ${t('picker.intensityValue', { pct: Math.round(rideIntensity * 100) })}` : '')
+    : route ? routeName(route) : null;
+  liveScreen.buildTimeline(workout ? workout.structure : null, title);
   // A free ride has no steps or graph: the scenery gets their room.
   document.querySelector('[data-view="live"]').classList.toggle('is-free-ride', !workout && !route);
   // A route's video fills the screen, under see-through panels.
@@ -709,6 +798,8 @@ function startRide(workout, { route = null, erg = ergWorkouts } = {}) {
   else scenery.start();
   startLoop();
   applyRideMode();
+  if (dualScreen && statsScreens === 0) statsWindow.open();
+  else statsWindow.showButton(false);
 }
 
 function startLoop() {
@@ -733,6 +824,7 @@ function startLoop() {
     if (runner) {
       const state = runner.tick(now);
       liveScreen.updateWorkoutInfo(state);
+      countdown.update(state);
     }
     if (rideStartedMs != null) liveScreen.setElapsed((now - rideStartedMs) / 1000);
     rafId = requestAnimationFrame(frame);
@@ -765,6 +857,7 @@ function pauseRide({ confirmEnd = false } = {}) {
   if (pausedAtMs != null || liveViewEl.hidden) return;
   const now = performance.now();
   pausedAtMs = now;
+  setFire(null); // nothing burns while paused
   stopLoop();
   runner?.stop();
   recorder.pause(now);
@@ -857,6 +950,7 @@ async function endRide() {
     // Kept with the ride so a % FTP workout's targets can be redrawn as the
     // watts that were actually chased, even after the FTP changes.
     ftp: riderFtp,
+    intensity: rideIntensity,
     // Minutes east of UTC, so date and time badges use the rider's local time.
     tz_offset_min: -new Date(rideStartedAt).getTimezoneOffset(),
     samples: recorder.getSamples(),

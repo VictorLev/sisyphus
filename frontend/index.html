@@ -703,6 +703,19 @@
             <p class="hint" data-i18n="settings.smoothingHint">Smoothing affects the live watts display only —
               recorded samples are always raw. Sample interval sets how often a
               data point is written to the ride log.</p>
+
+            <!-- Dual screen: the stats screen (stats.html) in its own window. -->
+            <h2 class="settings-more" data-i18n="settings.dualScreenTitle">Dual screen</h2>
+            <label class="check-field">
+              <input id="setting-dual-screen" type="checkbox" role="switch" />
+              <span data-i18n="settings.dualScreen">Open the stats screen when a ride starts</span>
+            </label>
+            <p class="hint" data-i18n="settings.dualScreenHint">Your numbers get their own window, on your other
+              monitor if the browser allows it, and the ride screen keeps the view,
+              the graph and the controls. The same stats screen opens on a TV or a
+              tablet at this address, logged in as you:</p>
+            <p class="remote-address"><a id="stats-address" href="/stats" target="_blank" rel="noopener">/stats</a>
+              <button id="stats-copy-btn" type="button" class="secondary" data-i18n="remote.copy">Copy address</button></p>
           
             <h2 class="settings-more" data-i18n="settings.sceneryTitle">Scenery</h2>
             <label class="field">
@@ -727,6 +740,15 @@
               unmute in the player. To switch mid-ride, use the picker on the ride
               screen.</p>
           
+            <h2 class="settings-more" data-i18n="settings.countdownTitle">Countdown</h2>
+            <label class="check-field">
+              <input id="setting-countdown-sound" type="checkbox" role="switch" />
+              <span data-i18n="settings.countdownSound">Beep with the 3, 2, 1 before each new step</span>
+            </label>
+            <p class="hint" data-i18n="settings.countdownHint">The last three seconds of each workout step
+              count down on screen, with a short beep on each and a long one as the
+              next step starts. Off: the numbers still show, silently.</p>
+
             <h2 class="settings-more">Strava</h2>
             <label class="check-field">
               <input id="setting-strava-export" type="checkbox" role="switch" />
@@ -868,7 +890,9 @@
 
     <section data-view="live" class="view ride-view">
       <!-- Flames along the bottom and a glow at the edges in Z5 and Z6. -->
-      <div class="intensity-overlay" aria-hidden="true"><div class="flames"></div><div class="flames flames-back"></div></div>
+      <div class="intensity-overlay" aria-hidden="true"><canvas id="fire-canvas" class="fire-canvas"></canvas></div>
+      <!-- 3, 2, 1 into the next step (ui/countdown.js). -->
+      <div id="countdown" class="countdown" aria-hidden="true"></div>
       <div class="ride-grid">
         <!-- 1. Steps: the workout, current segment highlighted -->
         <aside class="ride-steps" id="ride-steps">
@@ -963,6 +987,8 @@
               <span class="metric-label" data-i18n="live.gear">gear</span>
             </div>
             <span id="remote-indicator" class="remote-indicator" hidden data-i18n="live.phoneConnected">Phone remote on</span>
+            <!-- Dual screen, when its window couldn't open on its own. -->
+            <button id="stats-window-btn" type="button" class="secondary" hidden data-i18n="live.statsScreen">Stats screen</button>
             <!-- Virtual gears only; + and − on a keyboard work too. -->
             <div class="shift-buttons" id="shift-buttons" hidden>
               <button id="shift-down-btn" type="button" class="secondary" aria-label="Easier gear" data-i18n-attr="aria-label:live.shiftDown">▼</button>
@@ -1154,11 +1180,19 @@
         <h2 id="ride-picker-title"></h2>
         <button id="ride-picker-close" type="button" class="secondary picker-close" aria-label="Close" data-i18n-attr="aria-label:picker.close">×</button>
       </div>
-      <!-- Workouts only: ERG for the ride about to start (preset from Settings). -->
-      <label class="check-field picker-erg" id="ride-picker-erg-field" hidden>
-        <input id="ride-picker-erg" type="checkbox" role="switch" />
-        <span data-i18n="picker.erg">Use ERG</span>
-      </label>
+      <!-- Workouts only: ERG (preset from Settings) and how hard to ride the
+           targets, for the ride about to start. -->
+      <div class="picker-options" id="ride-picker-options" hidden>
+        <label class="check-field picker-erg">
+          <input id="ride-picker-erg" type="checkbox" role="switch" />
+          <span data-i18n="picker.erg">Use ERG</span>
+        </label>
+        <label class="picker-intensity">
+          <span data-i18n="picker.intensity">Intensity</span>
+          <input id="ride-picker-intensity" type="range" min="70" max="200" step="5" value="100" />
+          <output id="ride-picker-intensity-value" for="ride-picker-intensity">100%</output>
+        </label>
+      </div>
       <div class="picker-tabs" role="tablist" id="ride-picker-tabs">
         <button type="button" role="tab" data-tab="starred" data-i18n="picker.starred">Starred</button>
         <button type="button" role="tab" data-tab="all" data-i18n="picker.all">All</button>

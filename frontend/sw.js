@@ -9,7 +9,7 @@
 // API requests are never cached: a training log showing a stale ride list
 // would be worse than showing an error.
 
-const CACHE = 'sisyphus-shell-v46';
+const CACHE = 'sisyphus-shell-v47';
 
 const SHELL = [
   '/',
@@ -38,6 +38,7 @@ const SHELL = [
   '/js/workout/names.js',
   '/js/workout/runner.js',
   '/js/workout/targets.js',
+  '/js/workout/level.js',
   '/js/ui/badges.js',
   '/js/ui/cards.js',
   '/js/ui/image-resize.js',
@@ -56,6 +57,9 @@ const SHELL = [
   '/js/ui/trainer-button.js',
   '/js/ui/trainer-settings.js',
   '/js/ui/remote-link.js',
+  '/js/ui/stats-window.js',
+  '/js/ui/countdown.js',
+  '/js/ui/doom-fire.js',
   '/js/ui/routes.js',
   '/js/ui/ride-picker.js',
   '/js/ui/trainer-gate.js',

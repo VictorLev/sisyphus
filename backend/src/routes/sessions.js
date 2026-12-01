@@ -5,8 +5,8 @@ import { buildTcx, altitudeAlong } from '../tcx.js';
 const router = Router();
 
 const insertSession = db.prepare(
-  `INSERT INTO sessions (user_id, workout_id, workout_name, route_id, started_at, ended_at, distance_m, ftp, tz_offset_min)
-   VALUES (@user_id, @workout_id, @workout_name, @route_id, @started_at, @ended_at, @distance_m, @ftp, @tz_offset_min)`
+  `INSERT INTO sessions (user_id, workout_id, workout_name, route_id, started_at, ended_at, distance_m, ftp, intensity, tz_offset_min)
+   VALUES (@user_id, @workout_id, @workout_name, @route_id, @started_at, @ended_at, @distance_m, @ftp, @intensity, @tz_offset_min)`
 );
 // Only a workout the rider can see: their own, or the shared library.
 const selectRoute = db.prepare('SELECT id, name FROM routes WHERE id = ?');
@@ -80,6 +80,8 @@ const createSession = db.transaction((userId, body) => {
   // A route ride is named after its route; a deleted route is dropped.
   const route = !workout && body.route_id ? selectRoute.get(body.route_id) : null;
   const ftp = Number(body.ftp);
+  // Only a workout has targets to scale; 100 % is stored as NULL.
+  const intensity = Number(body.intensity);
   // Real offsets run from UTC-12 to UTC+14.
   const tz = Number(body.tz_offset_min);
   const info = insertSession.run({
@@ -93,6 +95,7 @@ const createSession = db.transaction((userId, body) => {
     ended_at: body.ended_at,
     distance_m: body.distance_m ?? null,
     ftp: Number.isFinite(ftp) && ftp > 0 ? ftp : null,
+    intensity: workout && intensity >= 0.7 && intensity <= 2 && intensity !== 1 ? intensity : null,
     tz_offset_min: Number.isInteger(tz) && tz >= -720 && tz <= 840 ? tz : null,
   });
   const sessionId = info.lastInsertRowid;

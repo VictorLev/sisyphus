@@ -50,9 +50,11 @@ export function migrate(db, env = {}) {
   ensureColumn(db, 'sessions', 'user_id', 'INTEGER REFERENCES users(id)');
   ensureColumn(db, 'sessions', 'ftp', 'REAL');
   ensureColumn(db, 'sessions', 'tz_offset_min', 'INTEGER');
+  ensureColumn(db, 'sessions', 'intensity', 'REAL');
   ensureColumn(db, 'workouts', 'user_id', 'INTEGER REFERENCES users(id)');
   ensureColumn(db, 'workouts', 'library_key', 'TEXT');
   ensureColumn(db, 'workouts', 'test', 'TEXT');
+  ensureColumn(db, 'workouts', 'level', 'TEXT');
   ensureColumn(db, 'records', 'user_id', 'INTEGER REFERENCES users(id)');
 
   db.exec(`

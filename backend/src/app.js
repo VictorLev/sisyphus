@@ -56,6 +56,8 @@ export function createApp({ loginLimits, trustProxy = trustProxyFromEnv(process.
   app.use(express.static(frontendDir));
   // The phone remote, at a short address to type on a phone.
   app.get('/remote', (req, res) => res.sendFile(path.join(frontendDir, 'remote.html')));
+  // The stats screen, a second screen for the ride's numbers.
+  app.get('/stats', (req, res) => res.sendFile(path.join(frontendDir, 'stats.html')));
 
   app.get('/api/health', (req, res) => {
     res.json({ ok: true });

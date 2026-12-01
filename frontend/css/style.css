@@ -3674,7 +3674,9 @@ kbd {
 
 /* Over the whole ride screen, never in the way of a click. Off below Z5;
    in Z5 a warm glow at the edges and low flames along the bottom; in Z6
-   redder, taller and faster. */
+   redder, and the flames reach higher. The flames are the PSX Doom fire
+   (ui/doom-fire.js), on a canvas a sixth of the screen's resolution shown
+   without smoothing, for big retro pixels. */
 .ride-view {
   position: relative;
 }
@@ -3684,71 +3686,29 @@ kbd {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-  box-shadow: inset 0 0 6rem rgba(208, 133, 74, 0.35);
+  box-shadow: inset 0 0 6rem rgba(208, 133, 74, 0);
+  transition: box-shadow 0.6s ease;
 }
 
-[data-intensity='z5'] .intensity-overlay,
-[data-intensity='z6'] .intensity-overlay {
-  opacity: 1;
+[data-intensity='z5'] .intensity-overlay {
+  box-shadow: inset 0 0 6rem rgba(208, 133, 74, 0.35);
 }
 
 [data-intensity='z6'] .intensity-overlay {
   box-shadow: inset 0 0 9rem rgba(180, 83, 60, 0.55);
 }
 
-.flames {
+/* The canvas stays put; the fire burns out on it by itself below Z5.
+   Blended as light: black is see-through, and what's under the flames
+   still shows through them. */
+.fire-canvas {
   position: absolute;
   left: 0;
-  right: 0;
   bottom: 0;
-  height: 7vh;
-  opacity: 0.55;
-  background:
-    radial-gradient(ellipse 3.5rem 100% at 50% 100%, rgba(240, 216, 168, 0.85), rgba(224, 160, 90, 0.55) 35%, rgba(208, 133, 74, 0) 70%) 0 100% / 7rem 100% repeat-x;
-  filter: blur(6px);
+  width: 100%;
+  height: 26vh;
+  image-rendering: pixelated;
   mix-blend-mode: screen;
-  animation: flicker 0.9s ease-in-out infinite alternate, drift 2.4s linear infinite;
-  transform-origin: bottom;
-}
-
-.flames-back {
-  height: 9vh;
-  opacity: 0.35;
-  background-position: 3.5rem 100%;
-  animation-duration: 1.3s, 3.6s;
-  animation-direction: alternate-reverse, reverse;
-}
-
-[data-intensity='z6'] .flames {
-  height: 10vh;
-  opacity: 0.65;
-  background:
-    radial-gradient(ellipse 3.5rem 100% at 50% 100%, rgba(255, 236, 200, 0.95), rgba(214, 110, 70, 0.7) 35%, rgba(180, 83, 60, 0) 70%) 0 100% / 6rem 100% repeat-x;
-  animation-duration: 0.5s, 1.4s;
-}
-
-[data-intensity='z6'] .flames-back {
-  height: 13vh;
-  opacity: 0.4;
-  animation-duration: 0.7s, 2s;
-}
-
-@keyframes flicker {
-  from { transform: scaleY(0.85); }
-  to { transform: scaleY(1.1); }
-}
-
-@keyframes drift {
-  from { background-position-x: 0; }
-  to { background-position-x: 7rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flames {
-    animation: none;
-  }
 }
 
 /* -------------------------------------------------------------- tutorial */
@@ -4103,12 +4063,38 @@ kbd {
   border-top: 1px solid var(--color-rule);
 }
 
-.picker-erg {
+.picker-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
   margin: 1rem 0 0;
 }
 
-.picker-erg[hidden] {
+.picker-options[hidden] {
   display: none;
+}
+
+.picker-options .check-field {
+  margin-bottom: 0;
+}
+
+/* How hard to ride today: 70-200 % of the workout's targets. */
+.picker-intensity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.picker-intensity input {
+  width: 10rem;
+  accent-color: var(--color-bronze);
+}
+
+.picker-intensity output {
+  min-width: 3.2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 /* Card actions as square icon buttons; Start (play) is the filled one. */
@@ -4285,4 +4271,338 @@ kbd {
 
 .sub-nav button:hover:not(:disabled):not(.is-active) {
   color: var(--color-text);
+}
+
+/* ------------------------------------------- second screen: /stats + view */
+
+/* A stats screen is open (stats.html): the numbers are over there, so the
+   ride screen is the view, with only the graph and the controls left. */
+.has-stats-screen .ride-steps,
+.has-stats-screen .ride-metrics,
+.has-stats-screen .ride-zone {
+  display: none;
+}
+
+.has-stats-screen .ride-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "hero" "bottom";
+}
+
+@media (min-width: 1101px) {
+  .has-stats-screen .ride-grid,
+  .has-stats-screen.is-free-ride .ride-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "hero     hero"
+      "timeline controls";
+  }
+
+  .has-stats-screen.is-free-ride .ride-grid {
+    grid-template-areas:
+      "hero hero"
+      "hero controls";
+  }
+}
+
+/* The stats screen itself: big numbers for a TV, a monitor or a tablet. */
+.stats-page {
+  min-height: 100dvh;
+  margin: 0;
+}
+
+.stats-login {
+  max-width: 24rem;
+  margin: 10vh auto 0;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 100dvh;
+  padding: 1rem clamp(1rem, 3vw, 2.5rem);
+  box-sizing: border-box;
+}
+
+.stats[hidden],
+.stats-login[hidden] {
+  display: none;
+}
+
+.stats-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.stats-brand {
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  color: var(--color-bronze);
+}
+
+.stats-title {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  color: var(--color-text);
+}
+
+.stats-status {
+  color: var(--color-text-dim);
+}
+
+.stats-waiting {
+  margin: auto;
+  max-width: 30rem;
+  text-align: center;
+  font-size: 1.2rem;
+  color: var(--color-text-dim);
+}
+
+.stats-waiting[hidden],
+.stats-ride[hidden],
+.stats-ride [hidden] {
+  display: none;
+}
+
+.stats-ride {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  gap: 1rem;
+  align-content: start;
+}
+
+.stats-card {
+  padding: 1rem 1.25rem;
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  border: var(--border);
+  border-radius: 2px;
+}
+
+.stats-power {
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  border-bottom: 6px solid var(--zone-color, var(--color-stone-light));
+}
+
+.stats-big,
+.stats-mid {
+  font-family: var(--font-pixel);
+  line-height: 1.1;
+  color: var(--color-bronze-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-big {
+  font-size: clamp(3rem, 12vw, 9rem);
+  text-shadow: 0 0 40px rgba(224, 192, 136, 0.25);
+}
+
+.stats-mid {
+  font-size: clamp(1.6rem, 5vw, 3.5rem);
+}
+
+.stats-label,
+.stats-totals dt,
+.stats-step-figures em {
+  font-size: 0.75rem;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-bronze);
+}
+
+.stats-zone {
+  font-size: 1.1rem;
+  color: var(--zone-color, var(--color-text));
+}
+
+.stats-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 1rem;
+}
+
+.stats-numbers .stats-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stats-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.stats-step-label {
+  font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+  color: var(--color-text);
+}
+
+.stats-step-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+}
+
+.stats-step-figures b {
+  font-size: clamp(1.4rem, 3.5vw, 2.6rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-bronze-bright);
+}
+
+.stats-step-next {
+  color: var(--color-text-dim);
+}
+
+.stats-totals {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.stats-totals dd {
+  margin: 0.3rem 0 0;
+  font-size: clamp(1.2rem, 2.5vw, 2rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.stats-graph {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: clamp(5rem, 16vh, 10rem);
+}
+
+.stats-bar {
+  flex-basis: 0;
+  min-width: 1px;
+  opacity: 0.55;
+  border-radius: 2px 2px 0 0;
+}
+
+.stats-bar.is-current {
+  opacity: 1;
+  outline: 2px solid var(--color-text);
+}
+
+/* The part ridden: a wash over it, and a line where the rider is. */
+.stats-graph-done {
+  position: absolute;
+  left: 1.25rem;
+  top: 1rem;
+  bottom: 1rem;
+  max-width: calc(100% - 2.5rem);
+  background: rgba(255, 255, 255, 0.08);
+  border-right: 2px solid var(--color-text);
+  pointer-events: none;
+}
+
+.stats-paused {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.5rem, 6vw, 4rem);
+  color: var(--color-bronze-bright);
+  background: rgba(20, 18, 15, 0.7);
+}
+
+@media (max-width: 700px) {
+  .stats-ride {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats-power {
+    grid-row: auto;
+  }
+}
+
+/* ------------------------------------------------ countdown into a step */
+
+/* 3, 2, 1: big black numbers over everything, each fading out over its
+   second. A light edge keeps black readable on the dark panels. */
+.countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-pixel);
+  font-size: clamp(8rem, 30vmin, 22rem);
+  line-height: 1;
+  color: #000;
+  -webkit-text-stroke: 3px rgba(232, 226, 216, 0.85);
+  text-shadow: 0 0 40px rgba(232, 226, 216, 0.35);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.countdown.is-showing {
+  animation: countdown-fade 0.95s ease-out forwards;
+}
+
+@keyframes countdown-fade {
+  from { opacity: 1; transform: scale(1.25); }
+  to { opacity: 0; transform: scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown.is-showing {
+    animation-name: countdown-fade-still;
+  }
+
+  @keyframes countdown-fade-still {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+}
+
+/* ------------------------------------------------------- workout levels */
+
+/* Easy, medium or hard on a workout card, coloured like the power zones
+   they mostly ride in: slate, bronze, rust. */
+.level-badge {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  vertical-align: 0.05em;
+}
+
+.level-easy {
+  color: #7f94a1;
+}
+
+.level-medium {
+  color: var(--color-bronze);
+}
+
+.level-hard {
+  color: var(--color-danger);
 }
