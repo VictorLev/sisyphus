@@ -3,7 +3,9 @@
     "version": "next",
     "date": null,
     "commit": null,
-    "notes": []
+    "notes": [
+      "Workouts: an intensity from 70 % to 200 %, next to ERG when picking a workout, scales every target for that ride (ERG holds the scaled watts); the ride screen shows it beside the name, and the ride's history graph draws the targets at that intensity"
+    ]
   },
   {
     "version": "v2.4.1",

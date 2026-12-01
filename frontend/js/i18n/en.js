@@ -440,6 +440,7 @@ export const EN = {
   "picker.noStarred.workouts": "No starred workouts yet. Star one with ☆ under All.",
   "picker.noStarred.routes": "No starred routes yet. Star one with ☆ under All.",
   "picker.noMatch": "Nothing matches these filters.",
+  "picker.intensityValue": "{pct}%",
   "picker.duration": "Duration",
   "picker.source": "Source",
   "picker.distance": "Distance",

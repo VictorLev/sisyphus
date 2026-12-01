@@ -109,6 +109,7 @@ let riderFtp = null; // shows targets as %FTP when set
 let resistancePerGrade = 0.4; // resistance units added per +1% of grade
 let rearResistance = 5; // rear gears: resistance on the flat
 let ergWorkouts = false; // workouts in ERG unless chosen otherwise when picking
+let rideIntensity = 1; // the workout's targets times this, chosen when picking
 
 initViews();
 showView('home');
@@ -203,7 +204,7 @@ const startRouteRide = whenTrainerReady(async (summary) => {
 // A route's details and best times, from the ⓘ on its card.
 const routeInfo = initRouteInfo();
 const picker = initRidePicker({
-  onPick: (kind, item, { erg }) => (kind === 'routes' ? startRouteRide(item) : startWorkoutRide(item, { erg })),
+  onPick: (kind, item, { erg, intensity }) => (kind === 'routes' ? startRouteRide(item) : startWorkoutRide(item, { erg, intensity })),
   onRouteInfo: (route) => routeInfo.open(route),
   ergDefault: () => ergWorkouts,
 });
@@ -647,10 +648,12 @@ trainerConnection.addEventListener('reading', (event) => {
   }
 });
 
-function startRide(workout, { route = null, erg = ergWorkouts } = {}) {
+function startRide(workout, { route = null, erg = ergWorkouts, intensity = 1 } = {}) {
   // Library targets are % of FTP; from here on everything is in watts,
-  // fixed at the FTP the rider has as the ride starts.
-  if (workout) workout = { ...workout, structure: resolveTargets(workout.structure, riderFtp) };
+  // fixed at the FTP the rider has as the ride starts, times the intensity
+  // chosen for today. FTP tests always run at 100 %.
+  rideIntensity = workout && !workout.test ? intensity : 1;
+  if (workout) workout = { ...workout, structure: resolveTargets(workout.structure, riderFtp, rideIntensity) };
   activeWorkout = workout;
   activeRoute = route ? { route, track: new RouteTrack(route) } : null;
   lastRouteGrade = null;
@@ -688,7 +691,11 @@ function startRide(workout, { route = null, erg = ergWorkouts } = {}) {
   rideMode = erg && workout && !isTest ? 'erg' : preferredMode;
   updateModeUi();
 
-  liveScreen.buildTimeline(workout ? workout.structure : null, workout ? workoutName(workout) : route ? routeName(route) : null);
+  // A workout at another intensity than 100 % says so beside its name.
+  const title = workout
+    ? workoutName(workout) + (rideIntensity !== 1 ? ` · ${t('picker.intensityValue', { pct: Math.round(rideIntensity * 100) })}` : '')
+    : route ? routeName(route) : null;
+  liveScreen.buildTimeline(workout ? workout.structure : null, title);
   // A free ride has no steps or graph: the scenery gets their room.
   document.querySelector('[data-view="live"]').classList.toggle('is-free-ride', !workout && !route);
   // A route's video fills the screen, under see-through panels.
@@ -857,6 +864,7 @@ async function endRide() {
     // Kept with the ride so a % FTP workout's targets can be redrawn as the
     // watts that were actually chased, even after the FTP changes.
     ftp: riderFtp,
+    intensity: rideIntensity,
     // Minutes east of UTC, so date and time badges use the rider's local time.
     tz_offset_min: -new Date(rideStartedAt).getTimezoneOffset(),
     samples: recorder.getSamples(),

@@ -110,6 +110,22 @@ describe('sessions API', () => {
     assert.equal(session.avg_cadence, 91);
   });
 
+  test('keeps a workout\'s intensity, and only a workout\'s', async () => {
+    const workout = await (await postJson('/api/workouts', {
+      name: 'Hard day', structure: [{ duration_sec: 60, target_ftp_pct: 100, label: 'Work' }],
+    })).json();
+    const ride = (extra) => postJson('/api/sessions', {
+      started_at: '2026-01-02T10:00:00Z',
+      ended_at: '2026-01-02T10:01:00Z',
+      samples: [{ timestamp_offset_sec: 0, power: 200, cadence: 90, speed: 30 }],
+      ...extra,
+    }).then((res) => res.json());
+    assert.equal((await ride({ workout_id: workout.id, intensity: 1.15 })).intensity, 1.15);
+    assert.equal((await ride({ workout_id: workout.id, intensity: 1 })).intensity, null, '100 % is the default');
+    assert.equal((await ride({ workout_id: workout.id, intensity: 3 })).intensity, null, 'out of range');
+    assert.equal((await ride({ intensity: 1.15 })).intensity, null, 'a free ride has no targets');
+  });
+
   test('honours the client peak over the max of windowed means', async () => {
     const session = await (await postJson('/api/sessions', {
       started_at: '2026-01-01T11:00:00Z',

@@ -1154,11 +1154,19 @@
         <h2 id="ride-picker-title"></h2>
         <button id="ride-picker-close" type="button" class="secondary picker-close" aria-label="Close" data-i18n-attr="aria-label:picker.close">×</button>
       </div>
-      <!-- Workouts only: ERG for the ride about to start (preset from Settings). -->
-      <label class="check-field picker-erg" id="ride-picker-erg-field" hidden>
-        <input id="ride-picker-erg" type="checkbox" role="switch" />
-        <span data-i18n="picker.erg">Use ERG</span>
-      </label>
+      <!-- Workouts only: ERG (preset from Settings) and how hard to ride the
+           targets, for the ride about to start. -->
+      <div class="picker-options" id="ride-picker-options" hidden>
+        <label class="check-field picker-erg">
+          <input id="ride-picker-erg" type="checkbox" role="switch" />
+          <span data-i18n="picker.erg">Use ERG</span>
+        </label>
+        <label class="picker-intensity">
+          <span data-i18n="picker.intensity">Intensity</span>
+          <input id="ride-picker-intensity" type="range" min="70" max="200" step="5" value="100" />
+          <output id="ride-picker-intensity-value" for="ride-picker-intensity">100%</output>
+        </label>
+      </div>
       <div class="picker-tabs" role="tablist" id="ride-picker-tabs">
         <button type="button" role="tab" data-tab="starred" data-i18n="picker.starred">Starred</button>
         <button type="button" role="tab" data-tab="all" data-i18n="picker.all">All</button>

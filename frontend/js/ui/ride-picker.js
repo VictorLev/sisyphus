@@ -2,6 +2,7 @@
 // rider's starred ones first, then all of them with a search and filters
 // (ui/filters.js).
 // Cards start and star; starting closes the picker and hands the choice on.
+// Workouts also take ERG and an intensity (70-200 % of their targets).
 
 import { listWorkouts, listRoutes, setWorkoutStarred, setRouteStarred } from '../api/client.js';
 import { t, tp } from '../i18n.js';
@@ -47,12 +48,20 @@ export function initRidePicker({ onPick, onRouteInfo, ergDefault = () => false }
     }
   }
 
-  const ergField = document.getElementById('ride-picker-erg-field');
+  const optionsEl = document.getElementById('ride-picker-options');
   const ergBox = document.getElementById('ride-picker-erg');
+  // Every target times this, for today only: back to 100 % on each opening.
+  const intensityEl = document.getElementById('ride-picker-intensity');
+  const intensityValueEl = document.getElementById('ride-picker-intensity-value');
+  const showIntensity = () => {
+    intensityValueEl.textContent = t('picker.intensityValue', { pct: intensityEl.value });
+  };
+  intensityEl.addEventListener('input', showIntensity);
 
   function pick(item) {
     dialog.close();
-    onPick(kind, item, { erg: kind === 'workouts' && ergBox.checked });
+    const workouts = kind === 'workouts';
+    onPick(kind, item, { erg: workouts && ergBox.checked, intensity: workouts ? Number(intensityEl.value) / 100 : 1 });
   }
 
   function render() {
@@ -93,8 +102,10 @@ export function initRidePicker({ onPick, onRouteInfo, ergDefault = () => false }
     async open(which) {
       kind = which;
       titleEl.textContent = t(`picker.title.${kind}`);
-      ergField.hidden = kind !== 'workouts';
+      optionsEl.hidden = kind !== 'workouts';
       ergBox.checked = ergDefault();
+      intensityEl.value = 100;
+      showIntensity();
       bar.reset();
       bar.build(kind, []);
       items = [];

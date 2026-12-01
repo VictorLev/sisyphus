@@ -4103,12 +4103,38 @@ kbd {
   border-top: 1px solid var(--color-rule);
 }
 
-.picker-erg {
+.picker-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
   margin: 1rem 0 0;
 }
 
-.picker-erg[hidden] {
+.picker-options[hidden] {
   display: none;
+}
+
+.picker-options .check-field {
+  margin-bottom: 0;
+}
+
+/* How hard to ride today: 70-200 % of the workout's targets. */
+.picker-intensity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.picker-intensity input {
+  width: 10rem;
+  accent-color: var(--color-bronze);
+}
+
+.picker-intensity output {
+  min-width: 3.2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 /* Card actions as square icon buttons; Start (play) is the filled one. */

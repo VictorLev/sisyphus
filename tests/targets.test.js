@@ -24,6 +24,21 @@ describe('% FTP targets', () => {
     assert.equal(resolveTargets([seg], 300)[0], seg);
   });
 
+  test('scale by the intensity chosen for the ride, % FTP and watt targets alike', () => {
+    const out = resolveTargets([
+      { duration_sec: 60, target_ftp_pct: 125, label: 'On' },
+      { duration_sec: 60, target_watts: 173, label: 'Mine' },
+    ], 200, 1.1);
+    assert.deepEqual(out.map((s) => s.target_watts), [275, 190]);
+  });
+
+  test('keep the intensity between 70 % and 200 %', () => {
+    const seg = [{ duration_sec: 60, target_ftp_pct: 100, label: 'x' }];
+    assert.equal(resolveTargets(seg, 200, 0.2)[0].target_watts, 140);
+    assert.equal(resolveTargets(seg, 200, 5)[0].target_watts, 400);
+    assert.equal(resolveTargets(seg, 200, NaN)[0].target_watts, 200);
+  });
+
   test('fall back to the default FTP when none is set', () => {
     const [seg] = resolveTargets([{ duration_sec: 60, target_ftp_pct: 50, label: 'x' }], null);
     assert.equal(seg.target_watts, FALLBACK_FTP / 2);
