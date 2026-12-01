@@ -56,6 +56,7 @@ const SHELL = [
   '/js/ui/trainer-button.js',
   '/js/ui/trainer-settings.js',
   '/js/ui/remote-link.js',
+  '/js/ui/stats-window.js',
   '/js/ui/routes.js',
   '/js/ui/ride-picker.js',
   '/js/ui/trainer-gate.js',

@@ -421,6 +421,7 @@ export const EN = {
   "remote.offline": "Reconnecting…",
   "remote.copied": "Copied",
   "stats.next": "Next: {step} · {watts} W",
+  "note.statsBlocked": "The browser blocked the stats window: allow pop-ups for this site, or press Stats screen.",
   "stats.lastStep": "Last step",
   "routes.count.one": "{n} road to ride",
   "routes.count.other": "{n} roads to ride",

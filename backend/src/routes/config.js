@@ -54,6 +54,9 @@ const DEFAULTS = {
     theme: 'dark',
     // Show the "Download for Strava" box on each ride. Off by default.
     strava_export: false,
+    // Dual screen: open the stats screen (/stats) in its own window as a
+    // ride starts. Off by default.
+    dual_screen: false,
     // The first-login walkthrough has been finished or skipped.
     tutorial_done: false,
   },

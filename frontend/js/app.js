@@ -5,6 +5,7 @@ import { applyTheme } from './theme.js';
 import { setStravaExport, askToPostRide } from './ui/strava-export.js';
 import { TRAINER_MODES } from './ui/trainer-settings.js';
 import { initRemoteLink } from './ui/remote-link.js';
+import { initStatsWindow } from './ui/stats-window.js';
 import { initRoutes, routeName } from './ui/routes.js';
 import { initRidePicker } from './ui/ride-picker.js';
 import { initTrainerGate } from './ui/trainer-gate.js';
@@ -110,6 +111,8 @@ let resistancePerGrade = 0.4; // resistance units added per +1% of grade
 let rearResistance = 5; // rear gears: resistance on the flat
 let ergWorkouts = false; // workouts in ERG unless chosen otherwise when picking
 let rideIntensity = 1; // the workout's targets times this, chosen when picking
+let dualScreen = false; // Settings → Ride: the stats screen opens as a ride starts
+let statsScreens = 0; // stats screens connected (this computer's window or another device)
 
 initViews();
 showView('home');
@@ -311,6 +314,7 @@ function applySettings(settings) {
   sampleIntervalMs = Math.max(1, settings.sample_interval_sec) * 1000;
   if (Number.isFinite(settings.rear_resistance)) rearResistance = settings.rear_resistance;
   ergWorkouts = settings.erg_workouts === true;
+  dualScreen = settings.dual_screen === true;
   if (TRAINER_MODES.includes(settings.trainer_mode)) {
     preferredMode = settings.trainer_mode;
     rideMode = preferredMode;
@@ -469,6 +473,12 @@ document.addEventListener('keydown', (event) => {
   handleShift(direction);
 });
 
+// Dual screen: the stats screen's window, opened as a ride starts.
+const statsWindow = initStatsWindow({
+  buttonEl: document.getElementById('stats-window-btn'),
+  onBlocked: () => flashRideNote(t('note.statsBlocked'), 10000),
+});
+
 // The phone remote (/remote): shifts, pause and resume from the rider's
 // phone land here like the on-screen buttons, and the phone is kept up to
 // date with the ride.
@@ -500,7 +510,11 @@ const remote = currentUser ? initRemoteLink({
   },
   onPhones: (count) => { document.getElementById('remote-indicator').hidden = count === 0; },
   // A stats screen is open: this one keeps the view, the numbers go there.
-  onScreens: (count) => { liveViewEl.classList.toggle('has-stats-screen', count > 0); },
+  onScreens: (count) => {
+    statsScreens = count;
+    liveViewEl.classList.toggle('has-stats-screen', count > 0);
+    if (count > 0) statsWindow.showButton(false);
+  },
 }) : { update() {} };
 
 // What the stats screen (/stats) shows beyond the phone's numbers, rounded
@@ -760,6 +774,8 @@ function startRide(workout, { route = null, erg = ergWorkouts, intensity = 1 } =
   else scenery.start();
   startLoop();
   applyRideMode();
+  if (dualScreen && statsScreens === 0) statsWindow.open();
+  else statsWindow.showButton(false);
 }
 
 function startLoop() {

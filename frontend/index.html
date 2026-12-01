@@ -658,14 +658,6 @@
               <button id="remote-copy-btn" type="button" class="secondary" data-i18n="remote.copy">Copy address</button></p>
             </div>
 
-            <!-- Every mode: a second screen for the numbers (stats.html). -->
-            <h3 data-i18n="stats.settingsTitle">Stats screen</h3>
-            <p class="hint" data-i18n="stats.settingsHint">A second screen for your numbers: open this address
-              on another monitor, a TV or a tablet and log in. While it's open, the
-              ride screen keeps only the view, the graph and the controls.</p>
-            <p class="remote-address"><a id="stats-address" href="/stats" target="_blank" rel="noopener">/stats</a>
-              <button id="stats-copy-btn" type="button" class="secondary" data-i18n="remote.copy">Copy address</button></p>
-
             <!-- Both kinds of gears: how much a climb adds -->
             <div data-trainer-mode="rear gears">
               <label class="field">
@@ -711,6 +703,19 @@
             <p class="hint" data-i18n="settings.smoothingHint">Smoothing affects the live watts display only —
               recorded samples are always raw. Sample interval sets how often a
               data point is written to the ride log.</p>
+
+            <!-- Dual screen: the stats screen (stats.html) in its own window. -->
+            <h2 class="settings-more" data-i18n="settings.dualScreenTitle">Dual screen</h2>
+            <label class="check-field">
+              <input id="setting-dual-screen" type="checkbox" role="switch" />
+              <span data-i18n="settings.dualScreen">Open the stats screen when a ride starts</span>
+            </label>
+            <p class="hint" data-i18n="settings.dualScreenHint">Your numbers get their own window, on your other
+              monitor if the browser allows it, and the ride screen keeps the view,
+              the graph and the controls. The same stats screen opens on a TV or a
+              tablet at this address, logged in as you:</p>
+            <p class="remote-address"><a id="stats-address" href="/stats" target="_blank" rel="noopener">/stats</a>
+              <button id="stats-copy-btn" type="button" class="secondary" data-i18n="remote.copy">Copy address</button></p>
           
             <h2 class="settings-more" data-i18n="settings.sceneryTitle">Scenery</h2>
             <label class="field">
@@ -971,6 +976,8 @@
               <span class="metric-label" data-i18n="live.gear">gear</span>
             </div>
             <span id="remote-indicator" class="remote-indicator" hidden data-i18n="live.phoneConnected">Phone remote on</span>
+            <!-- Dual screen, when its window couldn't open on its own. -->
+            <button id="stats-window-btn" type="button" class="secondary" hidden data-i18n="live.statsScreen">Stats screen</button>
             <!-- Virtual gears only; + and − on a keyboard work too. -->
             <div class="shift-buttons" id="shift-buttons" hidden>
               <button id="shift-down-btn" type="button" class="secondary" aria-label="Easier gear" data-i18n-attr="aria-label:live.shiftDown">▼</button>
