@@ -522,5 +522,197 @@
       { "duration_sec": 540, "target_ftp_pct": 52, "label": "Easy spin" },
       { "duration_sec": 180, "target_ftp_pct": 40, "label": "Cooldown" }
     ]
+  },
+  {
+    "key": "endurance-tempo-75",
+    "name": "Endurance 75 with Tempo",
+    "structure": [
+      { "duration_sec": 600, "target_ftp_pct": 55, "label": "Warmup" },
+      { "duration_sec": 900, "target_ftp_pct": 68, "label": "Endurance" },
+      { "duration_sec": 300, "target_ftp_pct": 80, "label": "Tempo lift" },
+      { "duration_sec": 900, "target_ftp_pct": 68, "label": "Endurance" },
+      { "duration_sec": 300, "target_ftp_pct": 80, "label": "Tempo lift" },
+      { "duration_sec": 900, "target_ftp_pct": 68, "label": "Endurance" },
+      { "duration_sec": 300, "target_ftp_pct": 80, "label": "Tempo lift" },
+      { "duration_sec": 300, "target_ftp_pct": 45, "label": "Cooldown" }
+    ]
+  },
+  {
+    "key": "sweet-spot-3x15",
+    "name": "Sweet Spot 3x15",
+    "structure": [
+      { "duration_sec": 480, "target_ftp_pct": 55, "label": "Warmup" },
+      { "duration_sec": 120, "target_ftp_pct": 75, "label": "Build" },
+      { "duration_sec": 900, "target_ftp_pct": 90, "label": "Sweet spot 1" },
+      { "duration_sec": 300, "target_ftp_pct": 55, "label": "Recover" },
+      { "duration_sec": 900, "target_ftp_pct": 90, "label": "Sweet spot 2" },
+      { "duration_sec": 300, "target_ftp_pct": 55, "label": "Recover" },
+      { "duration_sec": 900, "target_ftp_pct": 90, "label": "Sweet spot 3" },
+      { "duration_sec": 600, "target_ftp_pct": 45, "label": "Cooldown" }
+    ]
+  },
+  {
+    "key": "threshold-3x12",
+    "name": "Threshold 3x12",
+    "structure": [
+      { "duration_sec": 480, "target_ftp_pct": 55, "label": "Warmup" },
+      { "duration_sec": 120, "target_ftp_pct": 80, "label": "Build" },
+      { "duration_sec": 720, "target_ftp_pct": 97, "label": "Threshold 1" },
+      { "duration_sec": 360, "target_ftp_pct": 55, "label": "Recover" },
+      { "duration_sec": 720, "target_ftp_pct": 97, "label": "Threshold 2" },
+      { "duration_sec": 360, "target_ftp_pct": 55, "label": "Recover" },
+      { "duration_sec": 720, "target_ftp_pct": 97, "label": "Threshold 3" },
+      { "duration_sec": 480, "target_ftp_pct": 45, "label": "Cooldown" }
+    ]
+  },
+  {
+    "key": "vo2max-6x4",
+    "name": "VO2max 6x4",
+    "structure": [
+      { "duration_sec": 600, "target_ftp_pct": 55, "label": "Warmup" },
+      { "duration_sec": 180, "target_ftp_pct": 75, "label": "Build" },
+      { "duration_sec": 120, "target_ftp_pct": 50, "label": "Easy" },
+      { "duration_sec": 240, "target_ftp_pct": 115, "label": "VO2" },
+      { "duration_sec": 240, "target_ftp_pct": 50, "label": "Recover" },
+      { "duration_sec": 240, "target_ftp_pct": 115, "label": "VO2" },
+      { "duration_sec": 240, "target_ftp_pct": 50, "label": "Recover" },
+      { "duration_sec": 240, "target_ftp_pct": 115, "label": "VO2" },
+      { "duration_sec": 240, "target_ftp_pct": 50, "label": "Recover" },
+      { "duration_sec": 240, "target_ftp_pct": 115, "label": "VO2" },
+      { "duration_sec": 240, "target_ftp_pct": 50, "label": "Recover" },
+      { "duration_sec": 240, "target_ftp_pct": 115, "label": "VO2" },
+      { "duration_sec": 240, "target_ftp_pct": 50, "label": "Recover" },
+      { "duration_sec": 240, "target_ftp_pct": 115, "label": "VO2" },
+      { "duration_sec": 240, "target_ftp_pct": 50, "label": "Recover" },
+      { "duration_sec": 480, "target_ftp_pct": 45, "label": "Cooldown" }
+    ]
+  },
+  {
+    "key": "over-unders-4x10",
+    "name": "Over-Unders 4x10",
+    "structure": [
+      { "duration_sec": 600, "target_ftp_pct": 55, "label": "Warmup" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 300, "target_ftp_pct": 55, "label": "Recover" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 300, "target_ftp_pct": 55, "label": "Recover" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 300, "target_ftp_pct": 55, "label": "Recover" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 60, "target_ftp_pct": 95, "label": "Under" },
+      { "duration_sec": 60, "target_ftp_pct": 110, "label": "Over" },
+      { "duration_sec": 300, "target_ftp_pct": 55, "label": "Recover" },
+      { "duration_sec": 300, "target_ftp_pct": 45, "label": "Cooldown" }
+    ]
+  },
+  {
+    "key": "tempo-2x30",
+    "name": "Tempo 2x30",
+    "structure": [
+      { "duration_sec": 600, "target_ftp_pct": 55, "label": "Warmup" },
+      { "duration_sec": 1800, "target_ftp_pct": 83, "label": "Tempo 1" },
+      { "duration_sec": 300, "target_ftp_pct": 55, "label": "Recover" },
+      { "duration_sec": 1800, "target_ftp_pct": 83, "label": "Tempo 2" },
+      { "duration_sec": 300, "target_ftp_pct": 45, "label": "Cooldown" }
+    ]
+  },
+  {
+    "key": "endurance-120",
+    "name": "Endurance 120",
+    "structure": [
+      { "duration_sec": 600, "target_ftp_pct": 50, "label": "Warmup" },
+      { "duration_sec": 300, "target_ftp_pct": 60, "label": "Build" },
+      { "duration_sec": 1500, "target_ftp_pct": 65, "label": "Endurance 1" },
+      { "duration_sec": 1500, "target_ftp_pct": 68, "label": "Endurance 2" },
+      { "duration_sec": 1500, "target_ftp_pct": 70, "label": "Endurance 3" },
+      { "duration_sec": 1500, "target_ftp_pct": 66, "label": "Endurance 4" },
+      { "duration_sec": 300, "target_ftp_pct": 45, "label": "Cooldown" }
+    ]
+  },
+  {
+    "key": "group-ride-sim",
+    "name": "Group Ride Sim 70",
+    "structure": [
+      { "duration_sec": 600, "target_ftp_pct": 55, "label": "Warmup" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 30, "target_ftp_pct": 150, "label": "Sprint" },
+      { "duration_sec": 150, "target_ftp_pct": 72, "label": "Endurance" },
+      { "duration_sec": 60, "target_ftp_pct": 120, "label": "Hard" },
+      { "duration_sec": 240, "target_ftp_pct": 70, "label": "Endurance" },
+      { "duration_sec": 60, "target_ftp_pct": 120, "label": "Hard" },
+      { "duration_sec": 240, "target_ftp_pct": 70, "label": "Endurance" },
+      { "duration_sec": 60, "target_ftp_pct": 120, "label": "Hard" },
+      { "duration_sec": 240, "target_ftp_pct": 70, "label": "Endurance" },
+      { "duration_sec": 60, "target_ftp_pct": 120, "label": "Hard" },
+      { "duration_sec": 240, "target_ftp_pct": 70, "label": "Endurance" },
+      { "duration_sec": 60, "target_ftp_pct": 120, "label": "Hard" },
+      { "duration_sec": 240, "target_ftp_pct": 70, "label": "Endurance" },
+      { "duration_sec": 300, "target_ftp_pct": 45, "label": "Cooldown" }
+    ]
+  },
+  {
+    "key": "three-climbs-60",
+    "name": "Three Climbs 60",
+    "structure": [
+      { "duration_sec": 600, "target_ftp_pct": 55, "label": "Warmup" },
+      { "duration_sec": 600, "target_ftp_pct": 90, "label": "Climb 1", "grade_percent": 5 },
+      { "duration_sec": 300, "target_ftp_pct": 50, "label": "Descent", "grade_percent": -3 },
+      { "duration_sec": 600, "target_ftp_pct": 90, "label": "Climb 2", "grade_percent": 6 },
+      { "duration_sec": 300, "target_ftp_pct": 50, "label": "Descent", "grade_percent": -3 },
+      { "duration_sec": 600, "target_ftp_pct": 90, "label": "Climb 3", "grade_percent": 7 },
+      { "duration_sec": 300, "target_ftp_pct": 50, "label": "Descent", "grade_percent": -3 },
+      { "duration_sec": 300, "target_ftp_pct": 45, "label": "Cooldown" }
+    ]
   }
 ]

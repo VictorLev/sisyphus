@@ -77,6 +77,11 @@ describe('the built-in library', () => {
     assert.ok(short.length >= 10, 'short sessions');
     assert.ok(short.some((w) => peak(w) >= 150), 'a short anaerobic one');
     assert.ok(short.some((w) => peak(w) >= 95 && peak(w) <= 110), 'a short threshold one');
+    // ...and for a long one.
+    const long = library.filter((w) => minutes(w) >= 60);
+    assert.ok(long.length >= 8, 'long sessions');
+    assert.ok(long.some((w) => minutes(w) >= 120), 'a two-hour ride');
+    assert.ok(long.some((w) => w.structure.some((s) => s.grade_percent > 0)), 'a long one with climbs');
   });
 
   test('every workout runs start to finish once resolved', () => {
