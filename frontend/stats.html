@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1c1915" />
+  <title>Sisyphus — Stats</title>
+  <!-- The theme this browser last used, before anything paints (see js/theme.js). -->
+  <script>try { if (localStorage.getItem('sisyphus.theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="/icons/favicon-64.png" sizes="64x64" type="image/png" />
+</head>
+<body class="stats-page">
+  <!-- Shown until logged in. -->
+  <form id="stats-login" class="panel remote-login stats-login" hidden>
+    <h1 class="title remote-title">SISYPHUS</h1>
+    <h2 data-i18n="stats.loginTitle">Log in to see your ride</h2>
+    <label class="field">
+      <span data-i18n="login.username">Username</span>
+      <input id="stats-username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+    </label>
+    <label class="field">
+      <span data-i18n="login.password">Password</span>
+      <input id="stats-password" type="password" autocomplete="current-password" required />
+    </label>
+    <p id="stats-login-status" class="status" role="alert"></p>
+    <button type="submit" data-i18n="login.submit">Log In</button>
+  </form>
+
+  <!-- The second screen: the ride's numbers, while the bike's screen keeps the view. -->
+  <main id="stats" class="stats" hidden>
+    <header class="stats-head">
+      <span class="stats-brand">SISYPHUS</span>
+      <strong id="stats-title" class="stats-title"></strong>
+      <span id="stats-status" class="stats-status" role="status"></span>
+      <button id="stats-fullscreen" type="button" class="secondary stats-fullscreen" data-i18n="stats.fullscreen">Full screen</button>
+    </header>
+
+    <p id="stats-waiting" class="stats-waiting" data-i18n="stats.waiting">Waiting for a ride: start one on the bike's screen.</p>
+
+    <div id="stats-ride" class="stats-ride" hidden>
+      <section class="stats-power stats-card">
+        <span id="stats-power" class="stats-big">--</span>
+        <span class="stats-label" data-i18n="live.watts10">watts (10s)</span>
+        <span id="stats-zone" class="stats-zone">--</span>
+      </section>
+
+      <section class="stats-numbers">
+        <div class="stats-card"><span id="stats-cadence" class="stats-mid">--</span><span class="stats-label" data-i18n="unit.rpm">rpm</span></div>
+        <div class="stats-card"><span id="stats-speed" class="stats-mid">--</span><span class="stats-label">km/h</span></div>
+        <div class="stats-card" id="stats-hr-card" hidden><span id="stats-hr" class="stats-mid">--</span><span class="stats-label" data-i18n="stats.bpm">bpm</span></div>
+      </section>
+
+      <!-- Workouts: the step being ridden and the one after it. -->
+      <section id="stats-step" class="stats-step stats-card" hidden>
+        <span id="stats-step-label" class="stats-step-label">--</span>
+        <div class="stats-step-figures">
+          <span><b id="stats-step-target">--</b> <em data-i18n="live.targetWatts">target watts</em></span>
+          <span><b id="stats-step-left">--</b> <em data-i18n="live.remaining">remaining</em></span>
+        </div>
+        <span id="stats-step-next" class="stats-step-next"></span>
+      </section>
+
+      <!-- Routes: where on the road. -->
+      <section id="stats-road" class="stats-step stats-card" hidden>
+        <div class="stats-step-figures">
+          <span><b id="stats-road-grade">--</b> <em data-i18n="live.grade">grade</em></span>
+          <span><b id="stats-road-alt">--</b> <em data-i18n="stats.altitude">altitude</em></span>
+          <span><b id="stats-road-left">--</b> <em data-i18n="live.toGo">to go</em></span>
+        </div>
+      </section>
+
+      <dl class="stats-totals stats-card">
+        <div><dt data-i18n="live.elapsed">Elapsed</dt><dd id="stats-elapsed">0:00</dd></div>
+        <div><dt data-i18n="stat.distance">Distance</dt><dd id="stats-distance">--</dd></div>
+        <div><dt data-i18n="stat.avgPower">Avg Power</dt><dd id="stats-avg-power">--</dd></div>
+        <div><dt data-i18n="stat.avgSpeed">Avg Speed</dt><dd id="stats-avg-speed">--</dd></div>
+      </dl>
+
+      <!-- The whole workout, the part ridden lit up. -->
+      <div id="stats-graph" class="stats-graph stats-card" hidden></div>
+
+      <p id="stats-paused" class="stats-paused" hidden data-i18n="pause.title">PAUSED</p>
+    </div>
+  </main>
+  <script type="module" src="js/stats.js"></script>
+</body>
+</html>

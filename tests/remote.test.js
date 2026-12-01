@@ -99,6 +99,34 @@ describe('phone remote', () => {
     await phone.close(); await ride.close(); await bobsPhone.close();
   });
 
+  test('a stats screen gets the whole state, the phone all but the stats; the ride page counts both', async () => {
+    const ride = listen(base, alice.cookie, 'ride');
+    await ride.ready; await settle();
+    const screen = listen(base, alice.cookie, 'stats');
+    const phone = listen(base, alice.cookie, 'remote');
+    await screen.ready; await phone.ready; await settle();
+    assert.deepEqual(ride.events.filter((e) => e.event === 'remotes').at(-1).data, { count: 1, screens: 1 });
+    const sent = await (await alice.post('/api/remote/state', { riding: true, power: 210, stats: { elapsed: 61, distance: 500 } })).json();
+    assert.deepEqual(sent, { remotes: 1, screens: 1 });
+    await settle();
+    assert.deepEqual(screen.events.at(-1).data, { riding: true, power: 210, stats: { elapsed: 61, distance: 500 } });
+    assert.deepEqual(phone.events.at(-1).data, { riding: true, power: 210 });
+
+    // Arriving late, each gets the last state, cut to its role.
+    const late = listen(base, alice.cookie, 'remote');
+    await late.ready; await settle();
+    assert.equal(late.events[0].data.stats, undefined);
+    await screen.close(); await settle();
+    assert.deepEqual(ride.events.filter((e) => e.event === 'remotes').at(-1).data, { count: 2, screens: 0 });
+    await late.close(); await phone.close(); await ride.close();
+  });
+
+  test('/stats serves the stats screen', async () => {
+    const res = await fetch(`${base}/stats`);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /stats\.js/);
+  });
+
   test('only up or down, and only when logged in', async () => {
     assert.equal((await alice.post('/api/remote/shift', { direction: 'sideways' })).status, 400);
     assert.equal((await fetch(`${base}/api/remote/shift`, { method: 'POST' })).status, 401);

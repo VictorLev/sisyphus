@@ -4,7 +4,8 @@
     "date": null,
     "commit": null,
     "notes": [
-      "Workouts: an intensity from 70 % to 200 %, next to ERG when picking a workout, scales every target for that ride (ERG holds the scaled watts); the ride screen shows it beside the name, and the ride's history graph draws the targets at that intensity"
+      "Workouts: an intensity from 70 % to 200 %, next to ERG when picking a workout, scales every target for that ride (ERG holds the scaled watts); the ride screen shows it beside the name, and the ride's history graph draws the targets at that intensity",
+      "Stats screen: open /stats on a second monitor, a TV or a tablet (logged in as you) for your numbers in full: power coloured by zone, cadence, speed, heart rate, the current and next step, the workout graph and the ride's totals. While it's open the ride screen keeps only the view, the graph and the controls"
     ]
   },
   {

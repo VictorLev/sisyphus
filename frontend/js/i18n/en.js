@@ -420,6 +420,8 @@ export const EN = {
   "remote.noRide": "No ride open on your computer.",
   "remote.offline": "Reconnecting…",
   "remote.copied": "Copied",
+  "stats.next": "Next: {step} · {watts} W",
+  "stats.lastStep": "Last step",
   "routes.count.one": "{n} road to ride",
   "routes.count.other": "{n} roads to ride",
   "routes.ascent": "↑ {m} m",

@@ -482,10 +482,11 @@ const remote = currentUser ? initRemoteLink({
     else liveScreen.resumeFromOutside();
     remote.update(); // the phone's button flips at once
   },
-  getState: () => {
+  getState: ({ stats = false } = {}) => {
     const riding = !liveViewEl.hidden;
     if (!riding) return { riding: false };
     return {
+      ...(stats ? { stats: statsScreenState() } : {}),
       riding,
       paused: pausedAtMs != null,
       mode: rideMode,
@@ -498,7 +499,50 @@ const remote = currentUser ? initRemoteLink({
     };
   },
   onPhones: (count) => { document.getElementById('remote-indicator').hidden = count === 0; },
+  // A stats screen is open: this one keeps the view, the numbers go there.
+  onScreens: (count) => { liveViewEl.classList.toggle('has-stats-screen', count > 0); },
 }) : { update() {} };
+
+// What the stats screen (/stats) shows beyond the phone's numbers, rounded
+// so the once-a-second check only sends when something visibly changed.
+function statsScreenState() {
+  const now = pausedAtMs ?? performance.now();
+  const round = (v, digits = 0) => (v == null ? null : Math.round(v * 10 ** digits) / 10 ** digits);
+  const state = {
+    title: activeWorkout ? workoutName(activeWorkout) : activeRoute ? routeName(activeRoute.route) : null,
+    intensity: rideIntensity,
+    ftp: riderFtp,
+    elapsed: rideStartedMs != null ? Math.floor((now - rideStartedMs) / 1000) : 0,
+    distance: Math.round(distanceTracker.currentTotalM),
+    avgPower: round(recorder.averagePower()),
+    avgSpeed: round(recorder.averageSpeed(), 1),
+    heartRate: latestReading?.heartRateBpm ?? null,
+  };
+  const workout = runner?.state;
+  if (workout) {
+    state.workout = {
+      // Each step as [seconds, target watts], for the graph.
+      steps: workout.segments.map((s) => [s.duration_sec, s.target_watts ?? null]),
+      index: workout.segmentIndex,
+      label: workout.currentSegment?.label ?? null,
+      target: workout.currentSegment?.target_watts ?? null,
+      left: Math.ceil(workout.remainingInSegmentSec),
+      next: workout.nextSegment ? { label: workout.nextSegment.label, target: workout.nextSegment.target_watts ?? null } : null,
+      done: Math.floor(workout.totalElapsedSec),
+      complete: workout.isComplete,
+    };
+  }
+  if (activeRoute) {
+    const d = Math.min(distanceTracker.currentTotalM, activeRoute.track.distanceM);
+    state.route = {
+      grade: round(activeRoute.track.gradeAt(d), 1),
+      altitude: Math.round(activeRoute.track.altitudeAt(d)),
+      toGo: Math.round(activeRoute.track.distanceM - d),
+      total: Math.round(activeRoute.track.distanceM),
+    };
+  }
+  return state;
+}
 
 // Applies whichever control the current mode owns. In ERG that's the active
 // segment's target watts; in gears it's the current gear's resistance.
