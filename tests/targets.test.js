@@ -57,8 +57,8 @@ describe('% FTP targets', () => {
 });
 
 describe('the built-in library', () => {
-  test('has 10-15 valid workouts with unique keys, all in % FTP', () => {
-    assert.ok(library.length >= 10 && library.length <= 15, `${library.length} workouts`);
+  test('has 10-40 valid workouts with unique keys, all in % FTP', () => {
+    assert.ok(library.length >= 10 && library.length <= 40, `${library.length} workouts`);
     assert.equal(new Set(library.map((w) => w.key)).size, library.length);
     for (const workout of library) {
       assert.equal(validateStructure(workout.structure), null, workout.key);
@@ -72,7 +72,11 @@ describe('the built-in library', () => {
     assert.ok(library.some((w) => peak(w) <= 55), 'a recovery ride');
     assert.ok(library.some((w) => peak(w) >= 110 && peak(w) <= 130), 'VO2max work');
     assert.ok(library.some((w) => /ramp/i.test(w.name)), 'a ramp test');
-    assert.ok(library.filter((w) => minutes(w) <= 30).length >= 2, 'short sessions');
+    // Plenty for a short day, across the zones.
+    const short = library.filter((w) => minutes(w) <= 30);
+    assert.ok(short.length >= 10, 'short sessions');
+    assert.ok(short.some((w) => peak(w) >= 150), 'a short anaerobic one');
+    assert.ok(short.some((w) => peak(w) >= 95 && peak(w) <= 110), 'a short threshold one');
   });
 
   test('every workout runs start to finish once resolved', () => {
