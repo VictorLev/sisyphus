@@ -2,6 +2,7 @@ import { listWorkouts, deleteWorkout, setWorkoutStarred, copyWorkout, createWork
 import { toCsv, toZwo, parseWorkoutFile, fileSlug } from '../workout/files.js';
 import { t, tp } from '../i18n.js';
 import { workoutName } from '../workout/names.js';
+import { levelOf } from '../workout/level.js';
 import { showView } from './views.js';
 import { card, workoutGraphSvg, iconButton } from './cards.js';
 
@@ -22,6 +23,7 @@ export function renderWorkoutRow(workout, { onStart, onEdit, onDelete, onCopy, o
       (grades.length ? ` · ${t('workouts.withTerrain', { n: grades.length })}` : ''),
     // Only where library and own workouts are mixed (the Home pickers).
     tag: compact && workout.library ? t('workouts.library') : null,
+    level: levelOf(workout),
     starred: workout.starred,
     onToggleStar: onToggleStar ? () => onToggleStar(workout) : null,
   });

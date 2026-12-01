@@ -38,6 +38,7 @@ const SHELL = [
   '/js/workout/names.js',
   '/js/workout/runner.js',
   '/js/workout/targets.js',
+  '/js/workout/level.js',
   '/js/ui/badges.js',
   '/js/ui/cards.js',
   '/js/ui/image-resize.js',

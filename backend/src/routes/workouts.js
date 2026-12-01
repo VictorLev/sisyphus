@@ -47,6 +47,9 @@ function toResponse(row) {
     key: row.library_key ?? null,
     // Set on FTP tests: a ride on this workout yields an FTP estimate.
     test: row.test ? JSON.parse(row.test) : null,
+    // The library's easy, medium or hard; null on a rider's own (the
+    // browser works it out from the targets).
+    level: row.level ?? null,
   };
 }
 

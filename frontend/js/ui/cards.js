@@ -58,7 +58,7 @@ export function starButton(starred, onToggle) {
 // A card: graph on top, title and details, then the actions. Returns the
 // <li> and its actions box to fill.
 // `image` (a URL) puts a picture on top, with the graph as a strip under it.
-export function card({ graph, image, title, meta, tag, starred, onToggleStar }) {
+export function card({ graph, image, title, meta, tag, level, starred, onToggleStar }) {
   const li = document.createElement('li');
   li.className = 'card';
   if (image) {
@@ -87,6 +87,13 @@ export function card({ graph, image, title, meta, tag, starred, onToggleStar }) 
   const metaEl = document.createElement('span');
   metaEl.className = 'card-meta';
   metaEl.textContent = meta;
+  // Workouts: easy, medium or hard, as a coloured word before the meta.
+  if (level) {
+    const levelEl = document.createElement('span');
+    levelEl.className = `level-badge level-${level}`;
+    levelEl.textContent = t(`level.${level}`);
+    metaEl.prepend(levelEl, ' ');
+  }
   body.append(metaEl);
   const actions = document.createElement('div');
   actions.className = 'card-actions';

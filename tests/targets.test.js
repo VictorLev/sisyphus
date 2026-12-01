@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolveTargets, FALLBACK_FTP } from '../frontend/js/workout/targets.js';
 import { toPercentOfFtp, validateStructure } from '../backend/src/workout-structure.js';
 import { WorkoutRunner } from '../frontend/js/workout/runner.js';
+import { LEVELS, computeLevel, levelOf } from '../frontend/js/workout/level.js';
 
 const library = JSON.parse(readFileSync(new URL('../backend/src/db/library.json', import.meta.url), 'utf8'));
 
@@ -57,8 +58,9 @@ describe('% FTP targets', () => {
 });
 
 describe('the built-in library', () => {
-  test('has 10-40 valid workouts with unique keys, all in % FTP', () => {
-    assert.ok(library.length >= 10 && library.length <= 40, `${library.length} workouts`);
+  test('has 10-60 valid workouts with unique keys, all in % FTP and levelled', () => {
+    assert.ok(library.length >= 10 && library.length <= 60, `${library.length} workouts`);
+    assert.ok(library.every((w) => LEVELS.includes(w.level)), 'every one easy, medium or hard');
     assert.equal(new Set(library.map((w) => w.key)).size, library.length);
     for (const workout of library) {
       assert.equal(validateStructure(workout.structure), null, workout.key);
@@ -82,6 +84,11 @@ describe('the built-in library', () => {
     assert.ok(long.length >= 8, 'long sessions');
     assert.ok(long.some((w) => minutes(w) >= 120), 'a two-hour ride');
     assert.ok(long.some((w) => w.structure.some((s) => s.grade_percent > 0)), 'a long one with climbs');
+    // Hard ones at every length: at least 5 short, 5 medium and 5 long.
+    const hard = library.filter((w) => w.level === 'hard');
+    assert.ok(hard.filter((w) => minutes(w) <= 30).length >= 5, 'short and hard');
+    assert.ok(hard.filter((w) => minutes(w) > 30 && minutes(w) <= 60).length >= 5, 'medium and hard');
+    assert.ok(hard.filter((w) => minutes(w) > 60).length >= 5, 'long and hard');
   });
 
   test('every workout runs start to finish once resolved', () => {
@@ -92,5 +99,37 @@ describe('the built-in library', () => {
       assert.equal(state.isComplete, true, workout.key);
       assert.ok(runner.segments.every((s) => Number.isInteger(s.target_watts)), workout.key);
     }
+  });
+});
+
+describe('workout levels', () => {
+  const seg = (min, pct) => ({ duration_sec: min * 60, target_ftp_pct: pct, label: 'x' });
+
+  test('an easy spin, a tempo ride and intervals', () => {
+    assert.equal(computeLevel([seg(10, 50), seg(30, 70), seg(5, 45)]), 'easy');
+    assert.equal(computeLevel([seg(10, 55), seg(20, 85), seg(5, 45)]), 'medium');
+    assert.equal(computeLevel([seg(10, 55), ...Array(6).fill(seg(1, 120)), seg(5, 45)]), 'hard', '6 min above 105 %');
+    assert.equal(computeLevel([seg(10, 55), seg(20, 96), seg(5, 45)]), 'hard', '20 min at threshold');
+  });
+
+  test('long and gentle is medium, not easy', () => {
+    assert.equal(computeLevel([seg(120, 65)]), 'medium');
+  });
+
+  test('watt targets need the FTP; without one, medium', () => {
+    const watts = [{ duration_sec: 1800, target_watts: 300, label: 'x' }];
+    assert.equal(computeLevel(watts, 250), 'hard');
+    assert.equal(computeLevel(watts, null), 'medium');
+  });
+
+  test('the library\'s own level wins over the computed one', () => {
+    const w = { level: 'easy', structure: [seg(30, 100)] };
+    assert.equal(levelOf(w), 'easy');
+    assert.equal(levelOf({ level: null, structure: w.structure }), 'hard');
+  });
+
+  test('the server and the browser agree on the levels', async () => {
+    const { LEVELS: serverLevels } = await import('../backend/src/db/library.js');
+    assert.deepEqual(serverLevels, LEVELS);
   });
 });

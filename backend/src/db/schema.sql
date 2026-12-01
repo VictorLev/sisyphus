@@ -45,7 +45,10 @@ CREATE TABLE IF NOT EXISTS workouts (
   library_key TEXT,
   -- JSON, library only: set on FTP tests, e.g. {"kind":"ftp","window_sec":1200,
   -- "factor":0.95}. A ride on such a workout yields an FTP estimate.
-  test TEXT
+  test TEXT,
+  -- Library only: 'easy', 'medium' or 'hard'. A rider's own workout has
+  -- none; the browser works it out from the targets.
+  level TEXT
 );
 
 CREATE TABLE IF NOT EXISTS workout_stars (

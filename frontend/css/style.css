@@ -4618,3 +4618,31 @@ kbd {
     to { opacity: 0; }
   }
 }
+
+/* ------------------------------------------------------- workout levels */
+
+/* Easy, medium or hard on a workout card, coloured like the power zones
+   they mostly ride in: slate, bronze, rust. */
+.level-badge {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  vertical-align: 0.05em;
+}
+
+.level-easy {
+  color: #7f94a1;
+}
+
+.level-medium {
+  color: var(--color-bronze);
+}
+
+.level-hard {
+  color: var(--color-danger);
+}

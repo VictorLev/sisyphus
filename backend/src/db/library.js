@@ -5,6 +5,10 @@ import { validateStructure } from '../workout-structure.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Every library workout says how hard it is (a rider's own gets a level
+// worked out in the browser, frontend/js/workout/level.js).
+export const LEVELS = ['easy', 'medium', 'hard'];
+
 // The built-in workout library. library.json is the source of truth, reviewed
 // in git like any other code; on every start it is mirrored into the
 // workouts table as shared rows (user_id NULL, library_key set). Rows rather
@@ -21,6 +25,7 @@ export function loadLibrary() {
     seen.add(entry.key);
     const error = validateStructure(entry.structure);
     if (error) throw new Error(`library.json: ${entry.key}: ${error}`);
+    if (!LEVELS.includes(entry.level)) throw new Error(`library.json: ${entry.key}: level must be one of ${LEVELS.join(', ')}`);
     if (entry.test !== undefined) {
       const { kind, window_sec, factor } = entry.test;
       if (kind !== 'ftp' || !Number.isInteger(window_sec) || window_sec <= 0 || !(factor > 0 && factor <= 1)) {
@@ -35,23 +40,24 @@ export function loadLibrary() {
 
 export function syncLibrary(db, entries = loadLibrary()) {
   const existing = new Map(
-    db.prepare('SELECT id, library_key, name, structure, test FROM workouts WHERE library_key IS NOT NULL')
+    db.prepare('SELECT id, library_key, name, structure, test, level FROM workouts WHERE library_key IS NOT NULL')
       .all()
       .map((row) => [row.library_key, row])
   );
   const insert = db.prepare(
-    'INSERT INTO workouts (name, structure, user_id, library_key, test) VALUES (?, ?, NULL, ?, ?)'
+    'INSERT INTO workouts (name, structure, user_id, library_key, test, level) VALUES (?, ?, NULL, ?, ?, ?)'
   );
-  const update = db.prepare('UPDATE workouts SET name = ?, structure = ?, test = ? WHERE id = ?');
+  const update = db.prepare('UPDATE workouts SET name = ?, structure = ?, test = ?, level = ? WHERE id = ?');
 
   db.transaction(() => {
     for (const entry of entries) {
       const structure = JSON.stringify(entry.structure);
       const test = entry.test ? JSON.stringify(entry.test) : null;
       const row = existing.get(entry.key);
-      if (!row) insert.run(entry.name, structure, entry.key, test);
-      else if (row.name !== entry.name || row.structure !== structure || row.test !== test) {
-        update.run(entry.name, structure, test, row.id);
+      const level = entry.level ?? null;
+      if (!row) insert.run(entry.name, structure, entry.key, test, level);
+      else if (row.name !== entry.name || row.structure !== structure || row.test !== test || row.level !== level) {
+        update.run(entry.name, structure, test, level, row.id);
       }
       existing.delete(entry.key);
     }

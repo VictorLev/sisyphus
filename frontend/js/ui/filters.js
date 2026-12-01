@@ -1,11 +1,12 @@
 // A search box and filter chips over a list of workouts or routes, shared
 // by the Home pickers and the Routes page:
-//   workouts: name, duration, mine or library
+//   workouts: name, duration, level (easy, medium, hard), mine or library
 //   routes:   name or place, riding time (≤ 30, 30–60, > 60 min), climbing
 //             (metres up per km), continent
 
 import { t, tOr } from '../i18n.js';
 import { workoutName } from '../workout/names.js';
+import { levelOf } from '../workout/level.js';
 
 const minutesOf = (w) => w.structure.reduce((s, seg) => s + seg.duration_sec, 0) / 60;
 // A route's riding time: the route file's ETA, else the video's length.
@@ -15,6 +16,8 @@ const FILTERS = {
   workouts: {
     length: { label: 'picker.duration', options: { any: 'picker.any', short: 'picker.upTo30', medium: 'picker.30to60', long: 'picker.over60' },
       test: (w, v) => v === 'any' || (v === 'short' ? minutesOf(w) <= 30 : v === 'medium' ? minutesOf(w) > 30 && minutesOf(w) <= 60 : minutesOf(w) > 60) },
+    level: { label: 'picker.level', options: { any: 'picker.any', easy: 'level.easy', medium: 'level.medium', hard: 'level.hard' },
+      test: (w, v) => v === 'any' || levelOf(w) === v },
     source: { label: 'picker.source', options: { any: 'picker.all', mine: 'picker.mine', library: 'workouts.library' },
       test: (w, v) => v === 'any' || (v === 'library') === Boolean(w.library) },
   },
