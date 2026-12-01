@@ -103,6 +103,7 @@ export function initSettings({ onSaved, getSharedScenery = () => '' }) {
       'setting-theme',
       'setting-strava-export',
       'setting-dual-screen',
+      'setting-countdown-sound',
     ],
     load: getSettings,
     save: saveSettings,

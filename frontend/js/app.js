@@ -6,6 +6,7 @@ import { setStravaExport, askToPostRide } from './ui/strava-export.js';
 import { TRAINER_MODES } from './ui/trainer-settings.js';
 import { initRemoteLink } from './ui/remote-link.js';
 import { initStatsWindow } from './ui/stats-window.js';
+import { createCountdown } from './ui/countdown.js';
 import { initRoutes, routeName } from './ui/routes.js';
 import { initRidePicker } from './ui/ride-picker.js';
 import { initTrainerGate } from './ui/trainer-gate.js';
@@ -113,6 +114,7 @@ let ergWorkouts = false; // workouts in ERG unless chosen otherwise when picking
 let rideIntensity = 1; // the workout's targets times this, chosen when picking
 let dualScreen = false; // Settings → Ride: the stats screen opens as a ride starts
 let statsScreens = 0; // stats screens connected (this computer's window or another device)
+let countdownSound = true; // Settings → Ride: beeps with the 3-2-1 into each step
 
 initViews();
 showView('home');
@@ -315,6 +317,7 @@ function applySettings(settings) {
   if (Number.isFinite(settings.rear_resistance)) rearResistance = settings.rear_resistance;
   ergWorkouts = settings.erg_workouts === true;
   dualScreen = settings.dual_screen === true;
+  countdownSound = settings.countdown_sound !== false;
   if (TRAINER_MODES.includes(settings.trainer_mode)) {
     preferredMode = settings.trainer_mode;
     rideMode = preferredMode;
@@ -474,6 +477,12 @@ document.addEventListener('keydown', (event) => {
 });
 
 // Dual screen: the stats screen's window, opened as a ride starts.
+// 3, 2, 1 into each workout step, with beeps (ui/countdown.js).
+const countdown = createCountdown({
+  overlayEl: document.getElementById('countdown'),
+  soundOn: () => countdownSound,
+});
+
 const statsWindow = initStatsWindow({
   buttonEl: document.getElementById('stats-window-btn'),
   onBlocked: () => flashRideNote(t('note.statsBlocked'), 10000),
@@ -727,6 +736,8 @@ function startRide(workout, { route = null, erg = ergWorkouts, intensity = 1 } =
   pausedAtMs = null;
 
   runner = workout ? new WorkoutRunner(workout.structure) : null;
+  countdown.reset();
+  if (runner) countdown.unlock(); // the start was a click: sound is allowed now
   if (runner) {
     runner.start(performance.now());
     // In ERG each segment's target has to be pushed to the trainer as it
@@ -800,6 +811,7 @@ function startLoop() {
     if (runner) {
       const state = runner.tick(now);
       liveScreen.updateWorkoutInfo(state);
+      countdown.update(state);
     }
     if (rideStartedMs != null) liveScreen.setElapsed((now - rideStartedMs) / 1000);
     rafId = requestAnimationFrame(frame);

@@ -5,7 +5,8 @@
     "commit": null,
     "notes": [
       "Workouts: an intensity from 70 % to 200 %, next to ERG when picking a workout, scales every target for that ride (ERG holds the scaled watts); the ride screen shows it beside the name, and the ride's history graph draws the targets at that intensity",
-      "Dual screen (Settings → Ride): each ride opens the stats screen in its own window, on your other monitor when the browser allows it, with your numbers in full: power coloured by zone, cadence, speed, heart rate, the current and next step, the workout graph and the ride's totals. The ride screen keeps the view, the graph and the controls. The same stats screen also opens on a TV or a tablet at /stats"
+      "Dual screen (Settings → Ride): each ride opens the stats screen in its own window, on your other monitor when the browser allows it, with your numbers in full: power coloured by zone, cadence, speed, heart rate, the current and next step, the workout graph and the ride's totals. The ride screen keeps the view, the graph and the controls. The same stats screen also opens on a TV or a tablet at /stats",
+      "Countdown: the last 3 seconds of each workout step count down big on screen (3, 2, 1, fading), with a beep on each and a long tone as the next step starts, like a race start; the beeps can be turned off in Settings → Ride"
     ]
   },
   {

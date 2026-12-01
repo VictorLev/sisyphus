@@ -57,6 +57,8 @@ const DEFAULTS = {
     // Dual screen: open the stats screen (/stats) in its own window as a
     // ride starts. Off by default.
     dual_screen: false,
+    // Beeps with the 3-2-1 countdown into each workout step. On by default.
+    countdown_sound: true,
     // The first-login walkthrough has been finished or skipped.
     tutorial_done: false,
   },

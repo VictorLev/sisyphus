@@ -4578,3 +4578,43 @@ kbd {
     grid-row: auto;
   }
 }
+
+/* ------------------------------------------------ countdown into a step */
+
+/* 3, 2, 1: big black numbers over everything, each fading out over its
+   second. A light edge keeps black readable on the dark panels. */
+.countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-pixel);
+  font-size: clamp(8rem, 30vmin, 22rem);
+  line-height: 1;
+  color: #000;
+  -webkit-text-stroke: 3px rgba(232, 226, 216, 0.85);
+  text-shadow: 0 0 40px rgba(232, 226, 216, 0.35);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.countdown.is-showing {
+  animation: countdown-fade 0.95s ease-out forwards;
+}
+
+@keyframes countdown-fade {
+  from { opacity: 1; transform: scale(1.25); }
+  to { opacity: 0; transform: scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown.is-showing {
+    animation-name: countdown-fade-still;
+  }
+
+  @keyframes countdown-fade-still {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+}

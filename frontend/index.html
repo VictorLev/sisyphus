@@ -740,6 +740,15 @@
               unmute in the player. To switch mid-ride, use the picker on the ride
               screen.</p>
           
+            <h2 class="settings-more" data-i18n="settings.countdownTitle">Countdown</h2>
+            <label class="check-field">
+              <input id="setting-countdown-sound" type="checkbox" role="switch" />
+              <span data-i18n="settings.countdownSound">Beep with the 3, 2, 1 before each new step</span>
+            </label>
+            <p class="hint" data-i18n="settings.countdownHint">The last three seconds of each workout step
+              count down on screen, with a short beep on each and a long one as the
+              next step starts. Off: the numbers still show, silently.</p>
+
             <h2 class="settings-more">Strava</h2>
             <label class="check-field">
               <input id="setting-strava-export" type="checkbox" role="switch" />
@@ -882,6 +891,8 @@
     <section data-view="live" class="view ride-view">
       <!-- Flames along the bottom and a glow at the edges in Z5 and Z6. -->
       <div class="intensity-overlay" aria-hidden="true"><div class="flames"></div><div class="flames flames-back"></div></div>
+      <!-- 3, 2, 1 into the next step (ui/countdown.js). -->
+      <div id="countdown" class="countdown" aria-hidden="true"></div>
       <div class="ride-grid">
         <!-- 1. Steps: the workout, current segment highlighted -->
         <aside class="ride-steps" id="ride-steps">

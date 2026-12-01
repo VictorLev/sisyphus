@@ -206,6 +206,7 @@ describe('config API', () => {
     assert.equal(settings.trainer_mode, 'gears');
     assert.equal(settings.erg_workouts, false, 'ERG off unless the rider turns it on');
     assert.equal(settings.dual_screen, false, 'one screen unless the rider turns Dual screen on');
+    assert.equal(settings.countdown_sound, true, 'countdown beeps on unless turned off');
     assert.equal(settings.rear_resistance, 5);
   });
 
